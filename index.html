@@ -1,1270 +1,413 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>EMR AVR Calculator - Official</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Arial', 'Helvetica', sans-serif;
-            background: #0a0e27;
-            min-height: 100vh;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        /* Animated Electrical Particles Background */
-        #particles-canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 0;
-            opacity: 0.6;
-        }
-
-        /* Circuit Grid Background */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image: 
-                linear-gradient(90deg, rgba(220, 20, 60, 0.05) 1px, transparent 1px),
-                linear-gradient(rgba(220, 20, 60, 0.05) 1px, transparent 1px);
-            background-size: 50px 50px;
-            z-index: 0;
-            animation: gridMove 20s linear infinite;
-        }
-
-        @keyframes gridMove {
-            0% { transform: translate(0, 0); }
-            100% { transform: translate(50px, 50px); }
-        }
-
-        /* Lightning Bolts */
-        .lightning {
-            position: fixed;
-            width: 2px;
-            height: 100vh;
-            background: linear-gradient(180deg, transparent, #DC143C, transparent);
-            opacity: 0;
-            z-index: 0;
-            animation: lightning 3s infinite;
-        }
-
-        .lightning:nth-child(1) { left: 10%; animation-delay: 0s; }
-        .lightning:nth-child(2) { left: 30%; animation-delay: 1s; }
-        .lightning:nth-child(3) { left: 50%; animation-delay: 2s; }
-        .lightning:nth-child(4) { left: 70%; animation-delay: 1.5s; }
-        .lightning:nth-child(5) { left: 90%; animation-delay: 0.5s; }
-
-        @keyframes lightning {
-            0%, 90%, 100% { opacity: 0; }
-            92%, 94%, 96% { opacity: 0.8; }
-        }
-
-        .container {
-            max-width: 500px;
-            margin: 20px auto;
-            position: relative;
-            z-index: 1;
-            background: rgba(255, 255, 255, 0.98);
-            border-radius: 20px;
-            box-shadow: 0 0 60px rgba(220, 20, 60, 0.4), 0 0 100px rgba(220, 20, 60, 0.2);
-            overflow: hidden;
-            animation: containerGlow 3s ease-in-out infinite;
-        }
-
-        @keyframes containerGlow {
-            0%, 100% { box-shadow: 0 0 60px rgba(220, 20, 60, 0.4), 0 0 100px rgba(220, 20, 60, 0.2); }
-            50% { box-shadow: 0 0 80px rgba(220, 20, 60, 0.6), 0 0 120px rgba(220, 20, 60, 0.3); }
-        }
-
-        /* Official EMR Header */
-        .emr-header {
-            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-            padding: 25px 20px;
-            text-align: center;
-            border-bottom: 4px solid #DC143C;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Animated Circuit Lines in Header */
-        .emr-header::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #DC143C, transparent);
-            animation: scanLine 3s linear infinite;
-        }
-
-        @keyframes scanLine {
-            0% { left: -100%; }
-            100% { left: 100%; }
-        }
-
-        .emr-logo-container {
-            margin-bottom: 15px;
-            animation: logoFloat 3s ease-in-out infinite;
-        }
-
-        @keyframes logoFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-
-        .emr-logo {
-            max-width: 200px;
-            height: auto;
-            display: block;
-            margin: 0 auto;
-            filter: drop-shadow(0 0 10px rgba(220, 20, 60, 0.3));
-        }
-
-        .company-full-name {
-            background: linear-gradient(135deg, #DC143C 0%, #b01030 100%);
-            color: white;
-            padding: 12px 20px;
-            margin: 15px -20px 10px -20px;
-            font-size: 18px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 5px 20px rgba(220, 20, 60, 0.4);
-            animation: bannerPulse 2s ease-in-out infinite;
-            position: relative;
-            overflow: hidden;
-        }
-
-        @keyframes bannerPulse {
-            0%, 100% { box-shadow: 0 5px 20px rgba(220, 20, 60, 0.4); }
-            50% { box-shadow: 0 5px 30px rgba(220, 20, 60, 0.6); }
-        }
-
-        /* Shine effect on banner */
-        .company-full-name::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -100%;
-            width: 50%;
-            height: 200%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-            transform: skewX(-25deg);
-            animation: shine 3s infinite;
-        }
-
-        @keyframes shine {
-            0% { left: -100%; }
-            20%, 100% { left: 200%; }
-        }
-
-        .company-tagline {
-            font-size: 13px;
-            color: #666;
-            font-weight: 600;
-            margin-top: 8px;
-        }
-
-        .company-tagline .easun {
-            color: #DC143C;
-            font-weight: 800;
-        }
-
-        .company-tagline .mr {
-            color: #808080;
-            font-weight: 800;
-        }
-
-        /* App Title Section */
-        .app-title-section {
-            background: linear-gradient(135deg, #DC143C 0%, #b01030 100%);
-            padding: 20px;
-            text-align: center;
-            color: white;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Animated electricity effect */
-        .app-title-section::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            animation: electricFlow 2s infinite;
-        }
-
-        @keyframes electricFlow {
-            0% { left: -100%; }
-            100% { left: 200%; }
-        }
-
-        .app-title {
-            font-size: 22px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            position: relative;
-            z-index: 1;
-            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
-            animation: titleGlow 2s ease-in-out infinite;
-        }
-
-        @keyframes titleGlow {
-            0%, 100% { text-shadow: 0 0 20px rgba(255, 255, 255, 0.5); }
-            50% { text-shadow: 0 0 30px rgba(255, 255, 255, 0.8), 0 0 40px rgba(255, 255, 255, 0.6); }
-        }
-
-        /* AVR Type Selector */
-        .avr-selector {
-            padding: 25px 20px;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-bottom: 2px solid #e9ecef;
-            position: relative;
-        }
-
-        .selector-label {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            color: #1a1f3a;
-            margin-bottom: 20px;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            animation: labelPulse 2s ease-in-out infinite;
-        }
-
-        @keyframes labelPulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-        }
-
-        .selector-label::before,
-        .selector-label::after {
-            content: '';
-            flex: 1;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #DC143C, transparent);
-            margin: 0 15px;
-        }
-
-        .selector-buttons {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .selector-btn {
-            padding: 0;
-            border: 3px solid #dee2e6;
-            background: white;
-            border-radius: 15px;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            overflow: hidden;
-            position: relative;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-        }
-
-        .selector-btn::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(220, 20, 60, 0.1), transparent);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-
-        .selector-btn:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-
-        .selector-btn:hover {
-            border-color: #DC143C;
-            transform: translateY(-8px) scale(1.05);
-            box-shadow: 0 15px 40px rgba(220, 20, 60, 0.4);
-        }
-
-        .selector-btn.active {
-            background: linear-gradient(135deg, #DC143C 0%, #b01030 100%);
-            border-color: #DC143C;
-            transform: scale(1.08);
-            box-shadow: 0 10px 50px rgba(220, 20, 60, 0.6);
-            animation: activeCardPulse 2s ease-in-out infinite;
-        }
-
-        @keyframes activeCardPulse {
-            0%, 100% { box-shadow: 0 10px 50px rgba(220, 20, 60, 0.6); }
-            50% { box-shadow: 0 15px 60px rgba(220, 20, 60, 0.8); }
-        }
-
-        .selector-btn.active .btn-content {
-            color: white;
-        }
-
-        .selector-btn.active .avr-type {
-            color: rgba(255, 255, 255, 0.9);
-        }
-
-        .btn-content {
-            padding: 20px 15px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .avr-image-container {
-            width: 60px;
-            height: 60px;
-            margin: 0 auto 12px;
-            background: #f8f9fa;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid #e9ecef;
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-        }
-
-        .selector-btn.active .avr-image-container {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: rgba(255, 255, 255, 0.4);
-            transform: scale(1.15) rotate(5deg);
-            animation: iconSpin 3s ease-in-out infinite;
-        }
-
-        @keyframes iconSpin {
-            0%, 100% { transform: scale(1.15) rotate(5deg); }
-            50% { transform: scale(1.15) rotate(-5deg); }
-        }
-
-        .avr-image-container svg {
-            width: 38px;
-            height: 38px;
-        }
-
-        .avr-name {
-            font-size: 14px;
-            font-weight: 800;
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: #1a1f3a;
-        }
-
-        .avr-type {
-            font-size: 11px;
-            font-weight: 700;
-            opacity: 0.7;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #6c757d;
-        }
-
-        /* Form Section */
-        .form-section {
-            padding: 25px 20px;
-            background: white;
-            position: relative;
-        }
-
-        .calculator-section {
-            display: none;
-        }
-
-        .calculator-section.active {
-            display: block;
-            animation: fadeInUp 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-        }
-
-        @keyframes fadeInUp {
-            from { 
-                opacity: 0; 
-                transform: translateY(30px) scale(0.95);
-            }
-            to { 
-                opacity: 1; 
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .input-group {
-            margin-bottom: 20px;
-            position: relative;
-            animation: inputSlideIn 0.6s ease-out backwards;
-        }
-
-        .input-group:nth-child(1) { animation-delay: 0.1s; }
-        .input-group:nth-child(2) { animation-delay: 0.2s; }
-        .input-group:nth-child(3) { animation-delay: 0.3s; }
-        .input-group:nth-child(4) { animation-delay: 0.4s; }
-
-        @keyframes inputSlideIn {
-            from {
-                opacity: 0;
-                transform: translateX(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .input-label {
-            display: block;
-            font-weight: 700;
-            color: #1a1f3a;
-            margin-bottom: 10px;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .input-label::before {
-            content: '▸';
-            margin-right: 8px;
-            color: #DC143C;
-            font-weight: 900;
-            animation: arrowBounce 1s ease-in-out infinite;
-        }
-
-        @keyframes arrowBounce {
-            0%, 100% { transform: translateX(0); }
-            50% { transform: translateX(5px); }
-        }
-
-        .input-field {
-            width: 100%;
-            padding: 14px 16px;
-            border: 2px solid #e2e8f0;
-            border-radius: 12px;
-            font-size: 16px;
-            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            font-weight: 600;
-            color: #1a1f3a;
-        }
-
-        .input-field:focus {
-            outline: none;
-            border-color: #DC143C;
-            background: white;
-            box-shadow: 0 0 0 4px rgba(220, 20, 60, 0.1), 
-                        0 8px 25px rgba(220, 20, 60, 0.2),
-                        inset 0 0 20px rgba(220, 20, 60, 0.05);
-            transform: translateY(-3px) scale(1.02);
-        }
-
-        .input-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-        }
-
-        .calculate-btn {
-            width: 100%;
-            padding: 18px;
-            background: linear-gradient(135deg, #DC143C 0%, #b01030 100%);
-            color: white;
-            border: none;
-            border-radius: 15px;
-            font-size: 16px;
-            font-weight: 900;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            margin-top: 15px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            box-shadow: 0 8px 30px rgba(220, 20, 60, 0.4);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .calculate-btn::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.4);
-            transform: translate(-50%, -50%);
-            transition: width 0.8s, height 0.8s;
-        }
-
-        .calculate-btn:hover::before {
-            width: 400px;
-            height: 400px;
-        }
-
-        .calculate-btn:hover {
-            transform: translateY(-5px) scale(1.02);
-            box-shadow: 0 15px 50px rgba(220, 20, 60, 0.6);
-        }
-
-        .calculate-btn:active {
-            transform: translateY(-2px) scale(0.98);
-        }
-
-        .calculate-btn span {
-            position: relative;
-            z-index: 1;
-        }
-
-        /* Results Section */
-        .results {
-            display: none;
-            padding: 0 20px 25px 20px;
-            background: white;
-        }
-
-        .results.show {
-            display: block;
-            animation: resultsAppear 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-        }
-
-        @keyframes resultsAppear {
-            from {
-                opacity: 0;
-                transform: translateY(50px) scale(0.9);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-
-        .results-header {
-            font-size: 15px;
-            font-weight: 900;
-            color: #1a1f3a;
-            margin-bottom: 20px;
-            text-align: center;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            padding: 15px;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-radius: 12px;
-            border-left: 4px solid #DC143C;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
-            animation: headerBounce 0.6s ease-out;
-        }
-
-        @keyframes headerBounce {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-
-        .result-card {
-            background: linear-gradient(135deg, #DC143C 0%, #b01030 100%);
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 15px;
-            color: white;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 40px rgba(220, 20, 60, 0.4);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            animation: cardPopIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55) backwards;
-        }
-
-        .result-card:nth-child(2) { animation-delay: 0.1s; }
-        .result-card:nth-child(3) { animation-delay: 0.2s; }
-        .result-card:nth-child(4) { animation-delay: 0.3s; }
-        .result-card:nth-child(5) { animation-delay: 0.4s; }
-
-        @keyframes cardPopIn {
-            from {
-                opacity: 0;
-                transform: translateY(30px) scale(0.8) rotate(-5deg);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1) rotate(0deg);
-            }
-        }
-
-        .result-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
-            animation: shimmer 5s infinite linear;
-        }
-
-        @keyframes shimmer {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /* Sparkle effect */
-        .result-card::after {
-            content: '✨';
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            font-size: 20px;
-            animation: sparkle 2s ease-in-out infinite;
-        }
-
-        @keyframes sparkle {
-            0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
-            50% { opacity: 1; transform: scale(1) rotate(180deg); }
-        }
-
-        .result-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 12px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .result-icon {
-            font-size: 24px;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-            animation: iconFloat 2s ease-in-out infinite;
-        }
-
-        @keyframes iconFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-5px); }
-        }
-
-        .result-title {
-            font-weight: 900;
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .result-value {
-            font-size: 36px;
-            font-weight: 900;
-            text-align: center;
-            margin: 15px 0;
-            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-            position: relative;
-            z-index: 1;
-            letter-spacing: 2px;
-            animation: valueGlow 2s ease-in-out infinite;
-        }
-
-        @keyframes valueGlow {
-            0%, 100% { 
-                text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-                transform: scale(1);
-            }
-            50% { 
-                text-shadow: 0 0 20px rgba(255, 255, 255, 0.8), 0 4px 8px rgba(0, 0, 0, 0.3);
-                transform: scale(1.05);
-            }
-        }
-
-        .result-formula {
-            font-size: 12px;
-            opacity: 0.95;
-            text-align: center;
-            font-style: italic;
-            position: relative;
-            z-index: 1;
-        }
-
-        .result-card.secondary {
-            background: linear-gradient(135deg, #808080 0%, #606060 100%);
-        }
-
-        .result-card.lset {
-            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
-        }
-
-        .result-card.rset {
-            background: linear-gradient(135deg, #fd7e14 0%, #dc6502 100%);
-        }
-
-        .calculation-steps {
-            margin-top: 20px;
-            padding: 20px;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-radius: 12px;
-            border-left: 4px solid #DC143C;
-            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-            animation: stepsSlideIn 0.8s ease-out;
-        }
-
-        @keyframes stepsSlideIn {
-            from {
-                opacity: 0;
-                transform: translateX(-50px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .calculation-steps h3 {
-            color: #1a1f3a;
-            font-size: 13px;
-            margin-bottom: 15px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-weight: 900;
-        }
-
-        .step {
-            padding: 8px 0;
-            color: #495057;
-            font-size: 13px;
-            line-height: 1.6;
-            font-weight: 500;
-            animation: stepFadeIn 0.5s ease-out backwards;
-        }
-
-        .step:nth-child(2) { animation-delay: 0.1s; }
-        .step:nth-child(3) { animation-delay: 0.2s; }
-        .step:nth-child(4) { animation-delay: 0.3s; }
-        .step:nth-child(5) { animation-delay: 0.4s; }
-
-        @keyframes stepFadeIn {
-            from {
-                opacity: 0;
-                transform: translateX(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .step strong {
-            color: #1a1f3a;
-            font-weight: 800;
-        }
-
-        .clear-btn {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #808080 0%, #606060 100%);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 14px;
-            font-weight: 800;
-            cursor: pointer;
-            margin-top: 15px;
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            box-shadow: 0 5px 20px rgba(128, 128, 128, 0.3);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .clear-btn::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            transform: translate(-50%, -50%);
-            transition: width 0.6s, height 0.6s;
-        }
-
-        .clear-btn:hover::before {
-            width: 300px;
-            height: 300px;
-        }
-
-        .clear-btn:hover {
-            background: linear-gradient(135deg, #606060 0%, #808080 100%);
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 8px 30px rgba(128, 128, 128, 0.5);
-        }
-
-        /* Footer */
-        .footer {
-            padding: 20px;
-            text-align: center;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            border-top: 4px solid #DC143C;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .footer::before {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: -100%;
-            width: 100%;
-            height: 2px;
-            background: linear-gradient(90deg, transparent, #DC143C, transparent);
-            animation: footerScan 3s linear infinite;
-        }
-
-        @keyframes footerScan {
-            0% { left: -100%; }
-            100% { left: 200%; }
-        }
-
-        .footer-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .footer p {
-            color: #495057;
-            font-size: 11px;
-            margin: 3px 0;
-            font-weight: 600;
-        }
-
-        .footer .highlight {
-            color: #DC143C;
-            font-weight: 800;
-        }
-
-        @media (max-width: 480px) {
-            .company-full-name {
-                font-size: 14px;
-                padding: 10px 15px;
-            }
-
-            .app-title {
-                font-size: 18px;
-            }
-
-            .selector-buttons {
-                gap: 10px;
-            }
-
-            .avr-image-container {
-                width: 50px;
-                height: 50px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="EMR Tap Changers Private Limited: AVR setting calculator for Abhinavya and EMCO automatic voltage regulators.">
+<meta name="theme-color" content="#171c26">
+<title>AVR Setting Calculator | EMR Tap Changers</title>
+<link rel="icon" href="emr-logo.png">
+<style>
+:root{
+  --red:#cc181d; --red-d:#a81216; --red-soft:#fdf1f1; --ink:#171c26; --text:#323a47; --muted:#697386;
+  --line:#e4e7ee; --field:#cfd5e0; --bg:#f2f4f8; --card:#fff; --soft:#f8f9fc; --ok:#12794a; --ok-soft:#e7f6ee; --err:#b3191d;
+  --shadow:0 1px 2px rgba(23,28,38,.05),0 12px 32px -12px rgba(23,28,38,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;font-size:15px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
+[hidden]{display:none!important}
+
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:72px}
+.top img{height:38px;width:auto;display:block;mix-blend-mode:multiply}
+.top .co{border-left:1px solid var(--line);padding-left:18px;min-width:0}
+.top .co b{display:block;color:var(--ink);font-size:.98rem;line-height:1.3}
+.top .co span{display:block;font-size:.78rem;color:var(--muted)}
+
+.hero{background:linear-gradient(135deg,#171c26 0%,#262e3d 100%);color:#fff;padding:24px 0 76px;border-top:4px solid var(--red)}
+.hero h1{font-size:2rem;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.hero p{color:#c3cad8;margin-top:8px;max-width:620px;font-size:1rem}
+
+main{margin-top:-56px;padding-bottom:40px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+
+.step{padding:18px 26px;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.step h2{display:flex;align-items:center;gap:11px;font-size:1.02rem;color:var(--ink);font-weight:700;margin-bottom:16px}
+.n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:.8rem;flex:0 0 auto}
+
+.models{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.model{position:relative;display:block;cursor:pointer}
+.model input{position:absolute;opacity:0;pointer-events:none}
+.model span.box{display:block;border:2px solid var(--line);border-radius:11px;padding:14px 44px 14px 16px;background:var(--soft);transition:border-color .15s,background .15s}
+.model b{display:block;color:var(--ink);font-size:1.02rem}
+.model small{color:var(--muted);font-size:.82rem}
+.model span.box::after{content:"";position:absolute;right:16px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;border:2px solid var(--field);background:#fff}
+.model input:checked+span.box{border-color:var(--red);background:var(--red-soft)}
+.model input:checked+span.box::after{border:6px solid var(--red)}
+.model input:focus-visible+span.box{outline:3px solid rgba(204,24,29,.35);outline-offset:2px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.field label{display:block;font-weight:600;font-size:.86rem;color:var(--ink);margin-bottom:6px}
+.inp{display:flex;align-items:stretch;border:1.5px solid var(--field);border-radius:10px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.inp:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px rgba(23,28,38,.1)}
+.inp input{flex:1;width:100%;min-width:0;border:0;outline:0;font:inherit;font-size:1.12rem;font-weight:600;color:var(--ink);padding:12px 14px;background:transparent;font-variant-numeric:tabular-nums}
+.inp input::placeholder{color:#a3abba;font-weight:400;font-size:.95rem}
+.inp i{font-style:normal;display:grid;place-items:center;padding:0 15px;background:var(--soft);border-left:1px solid var(--line);color:var(--muted);font-weight:700}
+.help{font-size:.78rem;color:var(--muted);margin-top:5px}
+.field.bad .inp{border-color:var(--err);box-shadow:0 0 0 3px rgba(179,25,29,.1)}
+.field .msg{display:none;font-size:.8rem;color:var(--err);font-weight:600;margin-top:5px}
+.field.bad .msg{display:block}
+.field.bad .help{display:none}
+
+details.opt summary{cursor:pointer;font-weight:600;color:var(--ink);font-size:.92rem}
+details.opt summary span{font-weight:400;color:var(--muted)}
+details.opt .grid{margin-top:14px}
+details.opt .inp input{font-size:.98rem;font-weight:500}
+
+.result{position:sticky;top:18px;overflow:hidden}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.rhead h2{font-size:1.02rem;color:var(--ink)}
+.rhead p{font-size:.8rem;color:var(--muted)}
+.badge{font-size:.74rem;font-weight:700;border-radius:999px;padding:4px 11px;background:var(--soft);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:#bfe6d1}
+
+.empty{padding:22px}
+.empty p{font-size:.9rem;margin-bottom:14px}
+.todo{list-style:none;display:grid;gap:9px}
+.todo li{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
+.todo li::before{content:"";width:18px;height:18px;border-radius:50%;border:2px solid var(--field);flex:0 0 auto}
+.todo li.done{color:var(--ink)}
+.todo li.done::before{content:"\2713";border-color:var(--ok);background:var(--ok);color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center}
+
+.screen{margin:18px 18px 0;background:var(--ink);border-radius:12px;color:#fff;overflow:hidden}
+.val{padding:16px 20px;border-bottom:1px solid #2f3849}
+.val:last-child{border-bottom:0}
+.val .k{display:block;font-size:.8rem;color:#aeb7c8;font-weight:600}
+.val .v{display:flex;align-items:baseline;gap:7px;font-size:2.3rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.val .v em{font-style:normal;font-size:1rem;color:#aeb7c8;font-weight:600}
+.minor{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.minor .val{border-bottom:0;border-right:1px solid #2f3849}
+.minor .val:last-child{border-right:0}
+.minor .v{font-size:1.5rem}
+
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px 18px 0}
+.btn{font:inherit;font-weight:700;font-size:.9rem;padding:12px 14px;border-radius:10px;border:1.5px solid var(--field);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--soft)}
+.btn.pri{grid-column:1/-1;background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:var(--red-d)}
+.btn:focus-visible,summary:focus-visible{outline:3px solid rgba(204,24,29,.35);outline-offset:2px}
+.how{margin:16px 18px 0;border-top:1px solid var(--line);padding-top:13px;font-size:.84rem}
+.how summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.how ol{margin:10px 0 0 18px;display:grid;gap:5px}
+.note{margin-top:14px;padding:13px 22px;background:var(--soft);border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding:20px 0 28px;font-size:.78rem;color:var(--muted);text-align:center}
+
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:12px;padding:11px 12px 11px 16px;display:none;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:5}
+.bar div{font-size:.86rem;font-weight:700;min-width:0}
+.bar small{display:block;color:#aeb7c8;font-weight:600;font-size:.72rem}
+.bar button{font:inherit;font-weight:700;font-size:.84rem;background:var(--red);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+
+#report{display:none}
+
+@media(max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .result{position:static}
+  .bar.on{display:flex}
+  main{padding-bottom:90px}
+}
+@media(max-width:560px){
+  .wrap{padding:0 14px}
+  .top .wrap{height:64px;gap:12px}.top img{height:30px}.top .co{padding-left:12px}.top .co b{font-size:.85rem}.top .co span{font-size:.72rem}
+  .hero{padding:26px 0 76px}.hero h1{font-size:1.55rem}.hero p{font-size:.92rem}
+  .step{padding:18px 16px}
+  .models,.grid{grid-template-columns:minmax(0,1fr)}
+  .rhead,.empty{padding-left:16px;padding-right:16px}
+  .val .v{font-size:2rem}.minor .v{font-size:1.3rem}.minor .val{padding:14px 12px}
+}
+
+@media print{
+  @page{size:A4;margin:16mm}
+  body{background:#fff;color:#000;font-size:11pt;min-height:0}
+  .top,.hero,main,footer,.bar{display:none!important}
+  #report{display:block}
+  .rp-top{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:3px solid var(--red);padding-bottom:12px}
+  .rp-top img{height:36px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rp-top div{text-align:right;font-size:9.5pt;color:#444}
+  .rp-top b{display:block;color:#000;font-size:11pt}
+  #report h1{font-size:17pt;margin:18px 0 4px}
+  #report h3{font-size:11.5pt;margin:18px 0 6px}
+  #report table{width:100%;border-collapse:collapse}
+  #report th,#report td{border:1px solid #bbb;padding:7px 10px;text-align:left;font-size:10.5pt}
+  #report th{width:58%;font-weight:400}
+  #report td{font-weight:700}
+  #report ol{margin-left:18px;font-size:10pt}
+  .rp-note{margin-top:20px;font-size:9pt;color:#555;border-top:1px solid #ccc;padding-top:8px}
+}
+</style>
 </head>
 <body>
-    <!-- Lightning Effects -->
-    <div class="lightning"></div>
-    <div class="lightning"></div>
-    <div class="lightning"></div>
-    <div class="lightning"></div>
-    <div class="lightning"></div>
 
-    <!-- Animated Particles Canvas -->
-    <canvas id="particles-canvas"></canvas>
+<header class="top">
+  <div class="wrap">
+    <img src="emr-logo.png" alt="EMR">
+    <div class="co"><b>EMR Tap Changers Private Limited</b><span>On-Load Tap Changers &middot; Service Support</span></div>
+  </div>
+</header>
 
-    <div class="container">
-        <!-- Official EMR Header -->
-        <div class="emr-header">
-            <div class="emr-logo-container">
-                <svg class="emr-logo" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
-                    <!-- EMR Logo - Perfectly Centered -->
-                    <text x="50" y="110" font-family="Arial Black, sans-serif" font-size="95" font-weight="900" fill="#DC143C" text-anchor="start">EM</text>
-                    <text x="210" y="110" font-family="Arial Black, sans-serif" font-size="95" font-weight="900" fill="#808080" text-anchor="start">R</text>
-                </svg>
-            </div>
-            <div class="company-full-name">EMR TAP CHANGERS PRIVATE LIMITED</div>
-            <div class="company-tagline">Formerly <span class="easun">EASUN</span> <span class="mr">MR</span></div>
+<div class="hero">
+  <div class="wrap">
+    <h1>AVR Setting Calculator</h1>
+    <p>Enter four values from your site and get the settings to enter on your automatic voltage regulator. The results appear as you type.</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="layout">
+    <form class="card" id="form" novalidate autocomplete="off">
+      <div class="step">
+        <h2><span class="n">1</span>Select your AVR model</h2>
+        <div class="models" role="radiogroup" aria-label="AVR model">
+          <label class="model"><input type="radio" name="model" value="abhinavya" checked><span class="box"><b>Abhinavya</b><small>Earlier AVR model</small></span></label>
+          <label class="model"><input type="radio" name="model" value="emco"><span class="box"><b>EMCO</b><small>Newer AVR model</small></span></label>
         </div>
+      </div>
 
-        <!-- App Title -->
-        <div class="app-title-section">
-            <div class="app-title">⚡ AVR CALIBRATION SYSTEM</div>
+      <div class="step">
+        <h2><span class="n">2</span>Voltage range you need</h2>
+        <div class="grid">
+          <div class="field" id="w-min"><label for="min">Minimum voltage</label><div class="inp"><input id="min" inputmode="decimal" placeholder="Lower limit"><i>V</i></div><p class="help">Lowest voltage to be maintained</p><p class="msg" id="m-min" aria-live="polite"></p></div>
+          <div class="field" id="w-max"><label for="max">Maximum voltage</label><div class="inp"><input id="max" inputmode="decimal" placeholder="Upper limit"><i>V</i></div><p class="help">Highest voltage to be maintained</p><p class="msg" id="m-max" aria-live="polite"></p></div>
         </div>
+      </div>
 
-        <!-- AVR Type Selector -->
-        <div class="avr-selector">
-            <label class="selector-label">SELECT AVR TYPE</label>
-            <div class="selector-buttons">
-                <!-- Abhinavya Button -->
-                <div class="selector-btn active" onclick="selectAVR('abhinavya')" id="btn-abhinavya">
-                    <div class="btn-content">
-                        <div class="avr-image-container">
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="10" y="20" width="80" height="60" rx="5" fill="#2d3561" stroke="#DC143C" stroke-width="3"/>
-                                <rect x="20" y="30" width="25" height="20" rx="2" fill="#DC143C" opacity="0.3"/>
-                                <rect x="55" y="30" width="25" height="20" rx="2" fill="#DC143C" opacity="0.3"/>
-                                <circle cx="35" cy="65" r="5" fill="#DC143C"/>
-                                <circle cx="50" cy="65" r="5" fill="#DC143C"/>
-                                <circle cx="65" cy="65" r="5" fill="#DC143C"/>
-                                <line x1="35" y1="65" x2="35" y2="75" stroke="#DC143C" stroke-width="2"/>
-                                <line x1="50" y1="65" x2="50" y2="75" stroke="#DC143C" stroke-width="2"/>
-                                <line x1="65" y1="65" x2="65" y2="75" stroke="#DC143C" stroke-width="2"/>
-                            </svg>
-                        </div>
-                        <div class="avr-name">Abhinavya</div>
-                        <div class="avr-type">OLD AVR</div>
-                    </div>
-                </div>
-
-                <!-- EMCO Button -->
-                <div class="selector-btn" onclick="selectAVR('emco')" id="btn-emco">
-                    <div class="btn-content">
-                        <div class="avr-image-container">
-                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <rect x="15" y="25" width="70" height="50" rx="5" fill="#2d3561" stroke="#808080" stroke-width="3"/>
-                                <rect x="25" y="35" width="50" height="15" rx="2" fill="#808080" opacity="0.3"/>
-                                <circle cx="30" cy="60" r="4" fill="#808080"/>
-                                <circle cx="45" cy="60" r="4" fill="#808080"/>
-                                <circle cx="60" cy="60" r="4" fill="#808080"/>
-                                <circle cx="75" cy="60" r="4" fill="#808080"/>
-                                <line x1="30" y1="64" x2="30" y2="72" stroke="#808080" stroke-width="2"/>
-                                <line x1="45" y1="64" x2="45" y2="72" stroke="#808080" stroke-width="2"/>
-                                <line x1="60" y1="64" x2="60" y2="72" stroke="#808080" stroke-width="2"/>
-                                <line x1="75" y1="64" x2="75" y2="72" stroke="#808080" stroke-width="2"/>
-                            </svg>
-                        </div>
-                        <div class="avr-name">EMCO</div>
-                        <div class="avr-type">NEW AVR</div>
-                    </div>
-                </div>
-            </div>
+      <div class="step">
+        <h2><span class="n">3</span>Readings from your panel</h2>
+        <div class="grid">
+          <div class="field" id="w-inc"><label for="inc">Incoming voltage</label><div class="inp"><input id="inc" inputmode="decimal" placeholder="Reading"><i>V</i></div><p class="help">Phase to phase voltage (R-Y or Y-B)</p><p class="msg" id="m-inc" aria-live="polite"></p></div>
+          <div class="field" id="w-pt"><label for="pt" id="l-pt">Old AVR PT setting</label><div class="inp"><input id="pt" inputmode="decimal" placeholder="Reading"><i>V</i></div><p class="help" id="h-pt">PT voltage set on the old AVR</p><p class="msg" id="m-pt" aria-live="polite"></p></div>
         </div>
+      </div>
 
-        <!-- Form Section -->
-        <div class="form-section">
-            <!-- ABHINAVYA Calculator -->
-            <div id="abhinavya-calc" class="calculator-section active">
-                <form id="abhinavyaForm" onsubmit="calculateAbhinavya(event)">
-                    <div class="input-group">
-                        <label class="input-label">Customer Min Voltage (V)</label>
-                        <input type="number" id="abh-minVoltage" class="input-field" step="0.1" placeholder="e.g., 410" required>
-                    </div>
+      <div class="step">
+        <details class="opt">
+          <summary>Add details for the report <span>(optional)</span></summary>
+          <div class="grid">
+            <div class="field"><label for="site">Company / site name</label><div class="inp"><input id="site" maxlength="80"></div></div>
+            <div class="field"><label for="serial">OLTC serial number</label><div class="inp"><input id="serial" maxlength="40"></div></div>
+          </div>
+        </details>
+      </div>
+    </form>
 
-                    <div class="input-group">
-                        <label class="input-label">Customer Max Voltage (V)</label>
-                        <input type="number" id="abh-maxVoltage" class="input-field" step="0.1" placeholder="e.g., 430" required>
-                    </div>
+    <section class="card result" id="resultCard" aria-label="Your AVR settings">
+      <div class="rhead">
+        <div><h2>Your AVR settings</h2><p id="rmodel">Abhinavya AVR</p></div>
+        <span class="badge" id="badge" aria-live="polite">0 of 4 values</span>
+      </div>
 
-                    <div class="input-group">
-                        <label class="input-label">TB 49,50 Incoming Supply (V)</label>
-                        <input type="number" id="abh-incomingSupply" class="input-field" step="0.1" placeholder="e.g., 420" required>
-                    </div>
+      <div class="empty" id="empty">
+        <p id="emptyText">Fill in the four values to see your settings.</p>
+        <ul class="todo" id="todo"></ul>
+      </div>
 
-                    <div class="input-group">
-                        <label class="input-label">OLD AVR PT Setting (V)</label>
-                        <input type="number" id="abh-oldAvrPt" class="input-field" step="0.1" placeholder="e.g., 115" required>
-                    </div>
-
-                    <button type="submit" class="calculate-btn">
-                        <span>🔧 CALCULATE SETTINGS</span>
-                    </button>
-                </form>
-            </div>
-
-            <!-- EMCO Calculator -->
-            <div id="emco-calc" class="calculator-section">
-                <form id="emcoForm" onsubmit="calculateEMCO(event)">
-                    <div class="input-group">
-                        <label class="input-label">AVR PT Voltage (V)</label>
-                        <input type="number" id="emco-avrPt" class="input-field" step="0.1" placeholder="e.g., 106" required>
-                    </div>
-
-                    <div class="input-group">
-                        <label class="input-label">Incoming Voltage (49,50) (V)</label>
-                        <input type="number" id="emco-incoming" class="input-field" step="0.1" placeholder="e.g., 240" required>
-                    </div>
-
-                    <div class="input-row">
-                        <div class="input-group">
-                            <label class="input-label">Max Voltage</label>
-                            <input type="number" id="emco-max" class="input-field" step="0.1" placeholder="e.g., 430" required>
-                        </div>
-                        <div class="input-group">
-                            <label class="input-label">Min Voltage</label>
-                            <input type="number" id="emco-min" class="input-field" step="0.1" placeholder="e.g., 410" required>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="calculate-btn">
-                        <span>🚀 CALCULATE L-SET & R-SET</span>
-                    </button>
-                </form>
-            </div>
+      <div id="ready" hidden>
+        <div class="screen" id="screen" aria-live="polite"></div>
+        <div class="acts">
+          <button class="btn pri" type="button" id="print">Save as PDF / Print report</button>
+          <button class="btn" type="button" id="copy">Copy settings</button>
+          <button class="btn" type="button" id="clear">Start again</button>
         </div>
+        <details class="how"><summary>How this is calculated</summary><ol id="steps"></ol></details>
+      </div>
 
-        <!-- Results Section -->
-        <div class="results" id="results"></div>
+      <div class="note">Time delay is the factory setting. Please verify the settings on the relay after entering them.</div>
+    </section>
+  </div>
+</main>
 
-        <!-- Footer -->
-        <div class="footer">
-            <div class="footer-content">
-                <p>© 2025 <span class="highlight">EMR TAP CHANGERS PRIVATE LIMITED</span></p>
-            </div>
-        </div>
-    </div>
+<footer><div class="wrap">&copy; <span id="year"></span> EMR Tap Changers Private Limited. All rights reserved.</div></footer>
 
-    <script>
-        // ========== ANIMATED ELECTRICAL PARTICLES ==========
-        const canvas = document.getElementById('particles-canvas');
-        const ctx = canvas.getContext('2d');
+<div class="bar" id="bar"><div><small>Your settings are ready</small><span id="barText"></span></div><button type="button" id="barBtn">View</button></div>
 
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+<div id="report"></div>
 
-        window.addEventListener('resize', () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        });
+<script>
+/* ---------- calculation (pure functions; the formulas are unchanged) ---------- */
+function calcAbhinavya(minVoltage, maxVoltage, incomingSupply, oldAvrPt) {
+  var ratio = incomingSupply / oldAvrPt;
+  var minAvrValue = minVoltage / ratio;
+  var maxAvrValue = maxVoltage / ratio;
+  var minAvrRounded = Math.round(minAvrValue);
+  var maxAvrRounded = Math.round(maxAvrValue);
+  var difference = maxAvrRounded - minAvrRounded;
+  var halfDifference = difference / 2;
+  var check1 = minAvrRounded + halfDifference;
+  return { ratio: ratio, minAvrValue: minAvrValue, maxAvrValue: maxAvrValue, minAvrRounded: minAvrRounded, maxAvrRounded: maxAvrRounded,
+           difference: difference, halfDifference: halfDifference, newAvrPt: check1, ls: halfDifference, rs: halfDifference, td: 60 };
+}
+function calcEMCO(avrPtVoltage, incomingVoltage, maxVoltage, minVoltage) {
+  var dev = incomingVoltage / avrPtVoltage;
+  return { dev: dev, lset: maxVoltage / dev, rset: minVoltage / dev, td: 60 };
+}
 
-        class Particle {
-            constructor() {
-                this.x = Math.random() * canvas.width;
-                this.y = Math.random() * canvas.height;
-                this.size = Math.random() * 3 + 1;
-                this.speedX = Math.random() * 2 - 1;
-                this.speedY = Math.random() * 2 - 1;
-                this.color = Math.random() > 0.5 ? '#DC143C' : '#808080';
-            }
+/* ---------- page ---------- */
+var $ = function (id) { return document.getElementById(id); };
+var KEYS = ['min', 'max', 'inc', 'pt'];
+var MODELS = {
+  abhinavya: { name: 'Abhinavya AVR', pt: 'Old AVR PT setting', ptHelp: 'PT voltage set on the old AVR' },
+  emco: { name: 'EMCO AVR', pt: 'AVR PT voltage', ptHelp: 'PT voltage of the AVR' }
+};
+var touched = {}, current = null;
 
-            update() {
-                this.x += this.speedX;
-                this.y += this.speedY;
+function model() { return document.querySelector('input[name="model"]:checked').value; }
+function labelOf(k) { return k === 'min' ? 'Minimum voltage' : k === 'max' ? 'Maximum voltage' : k === 'inc' ? 'Incoming voltage, phase to phase (R-Y or Y-B)' : MODELS[model()].pt; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
-                if (this.x > canvas.width || this.x < 0) {
-                    this.speedX = -this.speedX;
-                }
-                if (this.y > canvas.height || this.y < 0) {
-                    this.speedY = -this.speedY;
-                }
-            }
+/* accepts 415.5 and also 415,5 ; refuses thousands separators, letters and zero */
+function read(k) {
+  var s = $(k).value.trim();
+  if (!s) return { empty: true };
+  if (/^\d{1,3}([,. ]\d{3})+$/.test(s) && !/^\d{1,3}\.\d{3}$/.test(s)) return { error: 'Type the number without separators, for example 11000.' };
+  var t = s.replace(',', '.');
+  if (!/^(\d+(\.\d*)?|\.\d+)$/.test(t)) return { error: 'Type a number only, for example 415 or 415.5.' };
+  var v = parseFloat(t);
+  if (!(v > 0)) return { error: 'The value must be greater than zero.' };
+  return { value: v };
+}
 
-            draw() {
-                ctx.fillStyle = this.color;
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
+function setError(k, text) {
+  $('w-' + k).classList.toggle('bad', !!text);
+  $('m-' + k).textContent = text || '';
+  if (text) $(k).setAttribute('aria-invalid', 'true'); else $(k).removeAttribute('aria-invalid');
+}
 
-        const particles = [];
-        for (let i = 0; i < 80; i++) {
-            particles.push(new Particle());
-        }
+function f1(v) { return v.toFixed(1); }
 
-        function animateParticles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            
-            for (let i = 0; i < particles.length; i++) {
-                particles[i].update();
-                particles[i].draw();
+function compute(type, n) {
+  var r;
+  if (type === 'abhinavya') {
+    r = calcAbhinavya(n.min, n.max, n.inc, n.pt);
+    return {
+      main: [{ k: 'New AVR PT voltage', v: f1(r.newAvrPt), u: 'V' }],
+      minor: [{ k: 'LS (Lower Set)', v: f1(r.ls), u: '' }, { k: 'RS (Raise Set)', v: f1(r.rs), u: '' }, { k: 'TD (Time Delay)', v: String(r.td), u: 's' }],
+      short: 'PT ' + f1(r.newAvrPt) + ' V · LS ' + f1(r.ls) + ' · RS ' + f1(r.rs),
+      steps: [
+        'Ratio = incoming voltage ÷ old AVR PT setting = ' + n.inc + ' ÷ ' + n.pt + ' = ' + r.ratio.toFixed(4),
+        'Minimum on the AVR = ' + n.min + ' ÷ ratio = ' + r.minAvrValue.toFixed(2) + ', rounded to ' + r.minAvrRounded,
+        'Maximum on the AVR = ' + n.max + ' ÷ ratio = ' + r.maxAvrValue.toFixed(2) + ', rounded to ' + r.maxAvrRounded,
+        'Difference = ' + r.maxAvrRounded + ' − ' + r.minAvrRounded + ' = ' + r.difference + ', half of it = ' + r.halfDifference,
+        'New AVR PT voltage = ' + r.minAvrRounded + ' + ' + r.halfDifference + ' = ' + f1(r.newAvrPt) + ' V, and LS = RS = ' + f1(r.ls)
+      ]
+    };
+  }
+  r = calcEMCO(n.pt, n.inc, n.max, n.min);
+  return {
+    main: [{ k: 'L-SET (maximum setting)', v: f1(r.lset), u: 'V' }, { k: 'R-SET (minimum setting)', v: f1(r.rset), u: 'V' }],
+    minor: [{ k: 'Time delay', v: String(r.td), u: 's' }],
+    short: 'L-SET ' + f1(r.lset) + ' V · R-SET ' + f1(r.rset) + ' V',
+    steps: [
+      'Ratio = incoming voltage ÷ AVR PT voltage = ' + n.inc + ' ÷ ' + n.pt + ' = ' + r.dev.toFixed(4),
+      'L-SET = maximum voltage ÷ ratio = ' + n.max + ' ÷ ' + r.dev.toFixed(4) + ' = ' + f1(r.lset) + ' V',
+      'R-SET = minimum voltage ÷ ratio = ' + n.min + ' ÷ ' + r.dev.toFixed(4) + ' = ' + f1(r.rset) + ' V'
+    ]
+  };
+}
 
-                // Connect particles with lines
-                for (let j = i + 1; j < particles.length; j++) {
-                    const dx = particles[i].x - particles[j].x;
-                    const dy = particles[i].y - particles[j].y;
-                    const distance = Math.sqrt(dx * dx + dy * dy);
+function tile(x) { return '<div class="val"><span class="k">' + x.k + '</span><span class="v">' + x.v + (x.u ? '<em>' + x.u + '</em>' : '') + '</span></div>'; }
 
-                    if (distance < 120) {
-                        ctx.strokeStyle = particles[i].color;
-                        ctx.lineWidth = 0.5;
-                        ctx.globalAlpha = 1 - distance / 120;
-                        ctx.beginPath();
-                        ctx.moveTo(particles[i].x, particles[i].y);
-                        ctx.lineTo(particles[j].x, particles[j].y);
-                        ctx.stroke();
-                        ctx.globalAlpha = 1;
-                    }
-                }
-            }
+function today() { return new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }); }
 
-            requestAnimationFrame(animateParticles);
-        }
+function buildReport() {
+  var h = '<div class="rp-top"><img src="emr-logo.png" alt="EMR"><div><b>EMR Tap Changers Private Limited</b>On-Load Tap Changers &middot; Service Support</div></div><h1>AVR Setting Report</h1>';
+  if (!current) { $('report').innerHTML = h + '<p>Enter all four values to produce a report.</p>'; return; }
+  var tr = function (a, b) { return '<tr><th>' + a + '</th><td>' + b + '</td></tr>'; };
+  var site = $('site').value.trim(), serial = $('serial').value.trim();
+  h += '<table>' + tr('Date', today()) + tr('AVR model', MODELS[current.type].name) + (site ? tr('Company / site', esc(site)) : '') + (serial ? tr('OLTC serial number', esc(serial)) : '') + '</table>';
+  h += '<h3>Values entered</h3><table>' + KEYS.map(function (k) { return tr(labelOf(k), current.n[k] + ' V'); }).join('') + '</table>';
+  h += '<h3>Settings for the AVR</h3><table>' + current.out.main.concat(current.out.minor).map(function (x) { return tr(x.k, x.v + (x.u ? ' ' + x.u : '')); }).join('') + '</table>';
+  h += '<h3>Calculation</h3><ol>' + current.out.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>';
+  h += '<p class="rp-note">Time delay is the factory setting. Please verify the settings on the relay after entering them.</p>';
+  $('report').innerHTML = h;
+}
 
-        animateParticles();
+function update() {
+  var type = model(), m = MODELS[type], got = {}, errs = {}, n = {};
+  $('l-pt').textContent = m.pt; $('h-pt').textContent = m.ptHelp; $('rmodel').textContent = m.name;
+  KEYS.forEach(function (k) {
+    var r = read(k);
+    if (r.value !== undefined) { got[k] = true; n[k] = r.value; }
+    if (r.error) errs[k] = r.error;
+  });
+  if (got.min && got.max && n.max <= n.min) { errs.max = 'Must be higher than the minimum voltage.'; delete got.max; }
+  KEYS.forEach(function (k) { setError(k, touched[k] ? errs[k] : ''); });
 
-        // ========== CALCULATOR FUNCTIONS ==========
-        let currentAVR = 'abhinavya';
+  var count = KEYS.filter(function (k) { return got[k]; }).length, ok = count === 4;
+  $('badge').textContent = ok ? 'Ready' : count + ' of 4 values';
+  $('badge').className = 'badge' + (ok ? ' ok' : '');
+  $('todo').innerHTML = KEYS.map(function (k) { return '<li' + (got[k] ? ' class="done"' : '') + '>' + labelOf(k) + '</li>'; }).join('');
+  $('empty').hidden = ok; $('ready').hidden = !ok;
+  if (ok) {
+    var out = compute(type, n);
+    current = { type: type, n: n, out: out };
+    $('screen').innerHTML = out.main.map(tile).join('') + '<div class="minor">' + out.minor.map(tile).join('') + '</div>';
+    $('steps').innerHTML = out.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('');
+    $('barText').textContent = out.short;
+  } else current = null;
+  buildReport();
+  showBar();
+}
 
-        function selectAVR(type) {
-            currentAVR = type;
-            
-            document.getElementById('btn-abhinavya').classList.remove('active');
-            document.getElementById('btn-emco').classList.remove('active');
-            document.getElementById('btn-' + type).classList.add('active');
-            
-            document.getElementById('abhinavya-calc').classList.remove('active');
-            document.getElementById('emco-calc').classList.remove('active');
-            document.getElementById(type + '-calc').classList.add('active');
-            
-            document.getElementById('results').classList.remove('show');
-        }
+/* on a phone: a bar at the bottom while the result card is below the screen */
+function showBar() {
+  var below = $('resultCard').getBoundingClientRect().top > window.innerHeight - 160;
+  $('bar').classList.toggle('on', !!current && below);
+}
 
-        function calculateAbhinavya(event) {
-            event.preventDefault();
-            
-            const minVoltage = parseFloat(document.getElementById('abh-minVoltage').value);
-            const maxVoltage = parseFloat(document.getElementById('abh-maxVoltage').value);
-            const incomingSupply = parseFloat(document.getElementById('abh-incomingSupply').value);
-            const oldAvrPt = parseFloat(document.getElementById('abh-oldAvrPt').value);
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  return new Promise(function (resolve, reject) {
+    var a = document.createElement('textarea'); a.value = text; a.style.position = 'fixed'; a.style.opacity = '0';
+    document.body.appendChild(a); a.select();
+    var done = document.execCommand('copy'); a.remove();
+    if (done) resolve(); else reject(new Error('copy failed'));
+  });
+}
 
-            const ratio = incomingSupply / oldAvrPt;
-            const minAvrValue = minVoltage / ratio;
-            const maxAvrValue = maxVoltage / ratio;
-            const minAvrRounded = Math.round(minAvrValue);
-            const maxAvrRounded = Math.round(maxAvrValue);
-            const difference = maxAvrRounded - minAvrRounded;
-            const halfDifference = difference / 2;
-            const check1 = minAvrRounded + halfDifference;
-            const check2 = maxAvrRounded - halfDifference;
-            const newAvrPt = check1;
-            const ls = halfDifference;
-            const rs = halfDifference;
-
-            const resultsHTML = `
-                <div class="results-header">📊 ABHINAVYA AVR RESULTS</div>
-                
-                <div class="result-card">
-                    <div class="result-header">
-                        <span class="result-icon">⚡</span>
-                        <span class="result-title">NEW AVR PT VOLTAGE</span>
-                    </div>
-                    <div class="result-value">${newAvrPt.toFixed(1)} V</div>
-                </div>
-
-                <div class="result-card secondary">
-                    <div class="result-header">
-                        <span class="result-icon">🔻</span>
-                        <span class="result-title">LS (Lower Set)</span>
-                    </div>
-                    <div class="result-value">${ls.toFixed(1)}</div>
-                </div>
-
-                <div class="result-card secondary">
-                    <div class="result-header">
-                        <span class="result-icon">🔺</span>
-                        <span class="result-title">RS (Raise Set)</span>
-                    </div>
-                    <div class="result-value">${rs.toFixed(1)}</div>
-                </div>
-
-                <div class="result-card secondary">
-                    <div class="result-header">
-                        <span class="result-icon">⏰</span>
-                        <span class="result-title">TD (Time Delay)</span>
-                    </div>
-                    <div class="result-value">60 sec</div>
-                </div>
-
-                <button class="clear-btn" onclick="clearResults()">🔄 CLEAR & RECALCULATE</button>
-            `;
-
-            document.getElementById('results').innerHTML = resultsHTML;
-            document.getElementById('results').classList.add('show');
-            
-            setTimeout(() => {
-                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }, 100);
-        }
-
-        function calculateEMCO(event) {
-            event.preventDefault();
-            
-            const avrPtVoltage = parseFloat(document.getElementById('emco-avrPt').value);
-            const incomingVoltage = parseFloat(document.getElementById('emco-incoming').value);
-            const maxVoltage = parseFloat(document.getElementById('emco-max').value);
-            const minVoltage = parseFloat(document.getElementById('emco-min').value);
-
-            if (maxVoltage <= minVoltage) {
-                alert('⚠️ Max Voltage must be greater than Min Voltage!');
-                return;
-            }
-
-            const dev = incomingVoltage / avrPtVoltage;
-            const lset = maxVoltage / dev;
-            const rset = minVoltage / dev;
-
-            const resultsHTML = `
-                <div class="results-header">📊 EMCO AVR RESULTS</div>
-                
-                <div class="result-card lset">
-                    <div class="result-header">
-                        <span class="result-icon">🔺</span>
-                        <span class="result-title">L-SET (Max Setting)</span>
-                    </div>
-                    <div class="result-value">${lset.toFixed(1)} V</div>
-                    <div class="result-formula">Max: ${maxVoltage}V → L-SET: ${lset.toFixed(1)}V</div>
-                </div>
-
-                <div class="result-card rset">
-                    <div class="result-header">
-                        <span class="result-icon">🔻</span>
-                        <span class="result-title">R-SET (Min Setting)</span>
-                    </div>
-                    <div class="result-value">${rset.toFixed(1)} V</div>
-                    <div class="result-formula">Min: ${minVoltage}V → R-SET: ${rset.toFixed(1)}V</div>
-                </div>
-
-                <div class="result-card secondary">
-                    <div class="result-header">
-                        <span class="result-icon">⏰</span>
-                        <span class="result-title">Time Delay</span>
-                    </div>
-                    <div class="result-value">60 sec</div>
-                    <div class="result-formula">Factory Setting</div>
-                </div>
-
-                <button class="clear-btn" onclick="clearResults()">🔄 CLEAR & RECALCULATE</button>
-            `;
-
-            document.getElementById('results').innerHTML = resultsHTML;
-            document.getElementById('results').classList.add('show');
-            
-            setTimeout(() => {
-                document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }, 100);
-        }
-
-        function clearResults() {
-            document.getElementById('results').classList.remove('show');
-            if (currentAVR === 'abhinavya') {
-                document.getElementById('abhinavyaForm').reset();
-            } else {
-                document.getElementById('emcoForm').reset();
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-    </script>
+$('form').addEventListener('input', update);
+$('form').addEventListener('change', update);
+$('form').addEventListener('submit', function (e) { e.preventDefault(); });
+KEYS.forEach(function (k, i) {
+  $(k).addEventListener('blur', function () { if ($(k).value.trim()) { touched[k] = true; update(); } });
+  $(k).addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault(); touched[k] = true; update();
+    if (i < KEYS.length - 1) $(KEYS[i + 1]).focus(); else { $(k).blur(); $('resultCard').scrollIntoView({ block: 'nearest' }); }
+  });
+});
+$('print').onclick = function () { buildReport(); window.print(); };
+$('copy').onclick = function () {
+  if (!current) return;
+  var text = 'EMR AVR settings - ' + MODELS[current.type].name + '\n' + current.out.main.concat(current.out.minor).map(function (x) { return x.k + ': ' + x.v + (x.u ? ' ' + x.u : ''); }).join('\n') +
+    '\n\nValues entered\n' + KEYS.map(function (k) { return labelOf(k) + ': ' + current.n[k] + ' V'; }).join('\n');
+  var b = $('copy');
+  copyText(text).then(function () { b.textContent = 'Copied'; }, function () { b.textContent = 'Could not copy'; });
+  setTimeout(function () { b.textContent = 'Copy settings'; }, 1800);
+};
+$('clear').onclick = function () {
+  KEYS.concat(['site', 'serial']).forEach(function (k) { $(k).value = ''; });
+  touched = {}; update(); $('min').focus();
+};
+$('barBtn').onclick = function () { $('resultCard').scrollIntoView({ block: 'start' }); };
+window.addEventListener('scroll', showBar, { passive: true });
+window.addEventListener('resize', showBar);
+window.addEventListener('beforeprint', buildReport);
+$('year').textContent = new Date().getFullYear();
+update();
+</script>
 </body>
 </html>
