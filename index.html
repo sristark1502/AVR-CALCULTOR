@@ -105,7 +105,6 @@ details.opt .inp input{font-size:.98rem;font-weight:500}
 .how ol{margin:10px 0 0 18px;display:grid;gap:5px}
 .note{margin-top:14px;padding:13px 22px;background:var(--soft);border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
 
-footer{border-top:1px solid var(--line);padding:20px 0 28px;font-size:.78rem;color:var(--muted);text-align:center}
 
 .bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-radius:12px;padding:11px 12px 11px 16px;display:none;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:5}
 .bar div{font-size:.86rem;font-weight:700;min-width:0}
@@ -230,7 +229,6 @@ footer{border-top:1px solid var(--line);padding:20px 0 28px;font-size:.78rem;col
   </div>
 </main>
 
-<footer><div class="wrap">&copy; <span id="year"></span> EMR Tap Changers Private Limited. All rights reserved.</div></footer>
 
 <div class="bar" id="bar"><div><small>Your settings are ready</small><span id="barText"></span></div><button type="button" id="barBtn">View</button></div>
 
@@ -406,7 +404,6 @@ $('barBtn').onclick = function () { $('resultCard').scrollIntoView({ block: 'sta
 window.addEventListener('scroll', showBar, { passive: true });
 window.addEventListener('resize', showBar);
 window.addEventListener('beforeprint', buildReport);
-$('year').textContent = new Date().getFullYear();
 update();
 </script>
 </body>
